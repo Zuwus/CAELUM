@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=DM+Sans:wght@400;500&display=swap');
+
+:root {
+  --sky-top: #8fc3ec;
+  --sky-mid: #bddcf2;
+  --sky-low: #eaf4fb;
+  --ink: #1d3552;
+  --ink-soft: #46627f;
+  --paper: rgba(255, 255, 255, 0.92);
+  --accent: #2f6fb0;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body, #root { height: 100%; }
+body { font-family: var(--sans); color: var(--ink); overflow: hidden; background: var(--sky-mid); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* sky */
+.sky {
+  position: fixed; inset: 0; overflow: hidden; z-index: 0;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-low) 100%);
+}
+.cloud {
+  position: absolute; left: 0; border-radius: 999px; background: #fff;
+  filter: blur(1.5px); will-change: transform; animation: drift linear infinite;
+}
+.cloud::before, .cloud::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+.cloud::before { width: 42%; height: 150%; left: 14%; bottom: 25%; }
+.cloud::after { width: 32%; height: 120%; left: 46%; bottom: 20%; }
+@keyframes drift { from { transform: translateX(-40vw); } to { transform: translateX(120vw); } }
+
+/* layout */
+.page { position: fixed; inset: 0; z-index: 1; animation: fade 900ms ease both; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+.welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 18px; }
+.wordmark { font-family: var(--serif); font-weight: 300; font-size: clamp(3.4rem, 12vw, 7rem); letter-spacing: 0.18em; padding-left: 0.18em; line-height: 1; }
+.tagline { font-family: var(--serif); font-size: clamp(1.1rem, 2.6vw, 1.45rem); }
+.sub { max-width: 34ch; line-height: 1.6; color: var(--ink-soft); margin-bottom: 14px; }
+
+.btn { background: var(--ink); color: #fff; padding: 13px 28px; border-radius: 999px; font-weight: 500; transition: transform 200ms ease, background 200ms ease; }
+.btn:hover { background: #2b4a6e; transform: translateY(-1px); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.link-btn { color: var(--ink-soft); padding: 8px 10px; transition: color 200ms; }
+.link-btn:hover { color: var(--ink); }
+
+/* wall */
+.wall-bar { position: absolute; top: 0; left: 0; padding: 18px 20px; z-index: 3; }
+.wordmark-sm { font-family: var(--serif); font-size: 1.25rem; letter-spacing: 0.2em; color: var(--ink); }
+.wall-foot { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); z-index: 3; }
+.wall-status { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3; color: var(--ink-soft); text-align: center; line-height: 1.5; padding: 12px 18px; }
+.wall-error { width: min(360px, calc(100% - 40px)); background: var(--paper); border-radius: 14px; box-shadow: 0 12px 36px rgba(20, 40, 65, 0.12); }
+.notice { position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%); background: var(--paper); padding: 10px 18px; border-radius: 999px; font-size: 0.9rem; z-index: 3; animation: fade 400ms ease both; white-space: nowrap; }
+
+/* balloons */
+.balloon-field { position: absolute; inset: 0; overflow: hidden; z-index: 2; pointer-events: none; }
+.balloon-lane { position: absolute; bottom: 0; width: 0; height: 0; animation: rise linear infinite both; will-change: transform; }
+@keyframes rise { from { transform: translateY(70px); } to { transform: translateY(calc(-100vh - 140px)); } }
+.balloon-hit {
+  position: absolute; left: -28px; bottom: 0; width: 56px; height: 64px; /* accessible hit area, small visual */
+  display: grid; place-items: center; pointer-events: auto;
+  transform-origin: 50% 100%; animation: sway ease-in-out infinite alternate;
+}
+.balloon-art { transition: transform 250ms ease; filter: drop-shadow(0 2px 3px rgba(29, 53, 82, 0.15)); }
+.balloon-hit:hover .balloon-art, .balloon-hit:focus-visible .balloon-art { transform: scale(1.18); }
+@keyframes sway { from { transform: translateX(-14px) rotate(-3deg); } to { transform: translateX(14px) rotate(3deg); } }
+
+/* popup + form */
+.scrim { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: rgba(20, 40, 65, 0.28); animation: fade 250ms ease both; }
+.card { width: min(360px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; background: var(--paper); border-radius: 18px; padding: 24px; box-shadow: 0 18px 50px rgba(20, 40, 65, 0.22); animation: pop 300ms ease both; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.card-title { font-family: var(--serif); font-weight: 400; font-size: 1.2rem; margin-bottom: 10px; }
+.card-body { line-height: 1.65; margin-bottom: 14px; overflow-wrap: anywhere; }
+
+.field { display: block; margin-bottom: 20px; position: relative; }
+.field span { display: block; font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 6px; }
+.field em { font-style: normal; opacity: 0.7; }
+.field input, .field textarea { width: 100%; font: inherit; color: var(--ink); resize: none; padding: 10px 12px; border: 1px solid rgba(29, 53, 82, 0.2); border-radius: 10px; background: #fff; }
+.field small { position: absolute; right: 2px; bottom: -17px; font-size: 0.72rem; color: var(--ink-soft); }
+.field small.over { color: #c0392b; }
+.error { color: #b03a2e; font-size: 0.85rem; margin: -8px 0 12px; }
+.actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 8px; }
+
+@media (max-width: 600px) { .wall-bar { padding: 14px; } }
+@media (prefers-reduced-motion: reduce) {
+  .cloud { animation-duration: 600s !important; }
+  .balloon-hit { animation: none; }
+  .balloon-lane { animation-duration: 160s !important; }
+}
