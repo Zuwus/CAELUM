@@ -3,7 +3,6 @@ import Balloon from './Balloon.jsx';
 
 const PHI = 0.618033988749895;
 
-// Golden-ratio lanes spread balloons across the width.
 const laneX = (index) => 6 + ((index * PHI) % 1) * 88;
 
 function BalloonField({ messages, onSelect }) {
@@ -42,7 +41,7 @@ function BalloonField({ messages, onSelect }) {
           <Balloon
             message={message}
             index={index}
-            delay={isNew ? delay + 0.7 : delay}
+            delay={delay}
             isNew={isNew}
             onSelect={onSelect}
           />

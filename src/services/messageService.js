@@ -1,4 +1,3 @@
-
 import { supabase } from '../lib/supabase.js';
 
 function formatMessage(row) {
@@ -23,19 +22,30 @@ export async function fetchMessages() {
   return (data ?? []).reverse().map(formatMessage);
 }
 
-export async function submitMessage({ title, body }) {
-  const { data, error } = await supabase
-    .from('messages')
-    .insert({
-      title: title.trim() || null,
-      body: body.trim(),
-    })
-    .select('id, title, body, created_at')
-    .single();
+export async function submitMessage({ title, body, turnstileToken }) {
+  const { data, error } = await supabase.functions.invoke(
+    'submit-message',
+    {
+      body: {
+        title: title.trim(),
+        body: body.trim(),
+        turnstileToken,
+      },
+    }
+  );
 
   if (error) throw error;
 
-  return formatMessage(data);
+  if (!data?.message) {
+    throw new Error('Invalid response from submission service.');
+  }
+
+  return {
+    id: data.message.id,
+    title: data.message.title ?? '',
+    body: data.message.body,
+    createdAt: data.message.createdAt,
+  };
 }
 
 export function subscribeToNewMessages(onMessage) {
@@ -49,13 +59,13 @@ export function subscribeToNewMessages(onMessage) {
         table: 'messages',
       },
       (payload) => {
-     console.log('[CAELUM Realtime] New message received:', payload.new);
-     onMessage(formatMessage(payload.new));
-}
+        console.log('[CAELUM Realtime] New message received:', payload.new);
+        onMessage(formatMessage(payload.new));
+      }
     )
     .subscribe((status, err) => {
-     console.log('[CAELUM Realtime]', status, err ?? '');
-  });
+      console.log('[CAELUM Realtime]', status, err ?? '');
+    });
 
   return () => {
     supabase.removeChannel(channel);
