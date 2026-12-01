@@ -4,8 +4,7 @@ import MessageForm from '../components/message/MessageForm.jsx';
 import MessagePopup from '../components/message/MessagePopup.jsx';
 import useMessages from '../hooks/useMessages.js';
 
-export default function WallPage({ onBack }) {
-  const { messages, loading, loadError, reload, add } = useMessages();
+  export default function WallPage({ onBack, theme, onToggleTheme }) {  const { messages, loading, loadError, reload, add } = useMessages();
   const [selected, setSelected] = useState(null);
   const [composing, setComposing] = useState(false);
   const [notice, setNotice] = useState('');
@@ -28,6 +27,15 @@ export default function WallPage({ onBack }) {
 
   return (
     <main className="page wall">
+      <button
+      className="theme-toggle"
+      type="button"
+      onClick={onToggleTheme}
+      aria-label={`Switch to ${theme === 'day' ? 'night' : 'day'} mode`}
+  aria-pressed={theme === 'night'}
+>
+  {theme === 'day' ? '☾' : '☀'}
+</button>
       <header className="wall-bar">
         <button className="link-btn wordmark-sm" type="button" onClick={onBack}>Caelum</button>
       </header>

@@ -3,17 +3,40 @@ import Sky from './components/sky/Sky.jsx';
 import WelcomePage from './pages/WelcomePage.jsx';
 import WallPage from './pages/WallPage.jsx';
 
-// Sky lives at the app level so its animations never restart on navigation.
 export default function App() {
   const [screen, setScreen] = useState('welcome');
+
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem('caelum-theme') || 'day'
+  );
+
+  const toggleTheme = () => {
+    setTheme((current) => {
+      const next = current === 'day' ? 'night' : 'day';
+      localStorage.setItem('caelum-theme', next);
+      return next;
+    });
+  };
+
   return (
-    <>
-      <Sky />
+    <div className="app-shell" data-theme={theme}>
+      <Sky theme={theme} />
+
       {screen === 'welcome' ? (
-        <WelcomePage key="welcome" onEnter={() => setScreen('wall')} />
+        <WelcomePage
+          key="welcome"
+          onEnter={() => setScreen('wall')}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
       ) : (
-        <WallPage key="wall" onBack={() => setScreen('welcome')} />
+        <WallPage
+          key="wall"
+          onBack={() => setScreen('welcome')}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
       )}
-    </>
+    </div>
   );
 }
